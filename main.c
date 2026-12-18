@@ -10,7 +10,9 @@ typedef struct {
     float x, y, z;
 } Vec3;
 
-static inline Vec3 vec(float x, float y, float z) {
+typedef Vec3 Point3;
+
+static inline Vec3 vec3(float x, float y, float z) {
     return (Vec3){ x, y, z };
 }
 
@@ -50,6 +52,19 @@ static inline Vec3 cross(Vec3 u, Vec3 v) {
     };
 }
 
+void write_to_ppm(const uint8_t* buf) {
+    uint8_t* fb_ptr = buf;
+    for (int r = 0; r < IMAGE_HEIGHT; ++r) {
+        for (int c = 0; c < IMAGE_WIDTH; ++c) {
+            fb_ptr[0] = 0;
+            fb_ptr[1] = 0;
+            fb_ptr[2] = 255;
+
+            fb_ptr += 3;
+        }
+    }
+}
+
 int main(void) {
     // File Setup
     FILE* file = fopen("images/image.ppm", "wb");
@@ -57,20 +72,26 @@ int main(void) {
         perror("fopen failed");
         return 1;
     }
-    fprintf(file, "P6\n255\n%d %d\n255\n", IMAGE_HEIGHT, IMAGE_WIDTH); // file header
+    fprintf(file, "P6\n%d %d\n255\n", IMAGE_HEIGHT, IMAGE_WIDTH); // file header
 
     // Raytracer
-    uint8_t *frame_buffer = malloc(FB_SIZE);
+    uint8_t* frame_buffer = malloc(FB_SIZE);
 
-    for (int r = 0; r < IMAGE_HEIGHT; ++r) {
-        for (int c = 0; c < IMAGE_WIDTH; ++c) {
-            int idx = (r * IMAGE_WIDTH + c) * 3;
+    // viewport_height = 2 * focal_length * tan(vertical_fov/2)
+    float focal_length = 1.0;
+    float viewport_height = 2.0;
+    float viewport_width = ((float)IMAGE_WIDTH / IMAGE_HEIGHT) * viewport_height;
 
-            frame_buffer[idx] = 255;     // red
-            frame_buffer[idx + 1] = 255; // green
-            frame_buffer[idx + 2] = 255; // blue
-        }
-    }
+    Vec3 viewport_u = vec3(viewport_width, 0, 0);
+    Vec3 viewport_v = vec3(0, -viewport_height, 0);
+
+    Vec3 viewport_du = vec3(viewport_width / IMAGE_WIDTH, 0, 0);
+    Vec3 viewport_dv = vec3(0, -viewport_height / IMAGE_HEIGHT, 0);
+
+    Point3 origin = vec3(0.0f, 0.0f, 0.0f);
+    Point3 camera = vec3(0.0f, 0.0f, -focal_length); // +z points "into" screen
+
+    write_to_ppm(frame_buffer);
 
     // File Close
     fwrite(frame_buffer, 1, FB_SIZE, file); // write frame buffer
