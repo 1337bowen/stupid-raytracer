@@ -1,0 +1,11 @@
+Basic Raytracing Without Code
+https://gabrielgambetta.com/computer-graphics-from-scratch/02-basic-raytracing.html
+
+"Whitted Raytracing"
+https://www.scratchapixel.com/lessons/3d-basic-rendering/rendering-3d-scene-overview//introduction-light-transport.html
+
+"Fixed Point Arithmetic"
+http://www.digitalsignallabs.com/fp.pdf
+
+"C Programming Language"
+https://colorcomputerarchive.com/repo/Documents/Books/The%20C%20Programming%20Language%20%28Kernighan%20Ritchie%29.pdf
